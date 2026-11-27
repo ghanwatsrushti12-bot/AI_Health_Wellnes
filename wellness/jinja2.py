@@ -1,6 +1,7 @@
 
 from datetime import date, datetime
-
+from django.middleware.csrf import get_token
+from django.template.context_processors import csrf
 from jinja2 import Environment
 from django.templatetags.static import static
 from django.urls import reverse
@@ -55,7 +56,7 @@ def fmtdate(value):
 
 def environment(**options):
     env = Environment(**options)
-
+    env.globals['csrf_token'] = None
     # Custom date filter
     env.filters['fmtdate'] = fmtdate
 
