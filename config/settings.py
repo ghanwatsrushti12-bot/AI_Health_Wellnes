@@ -10,29 +10,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # --------------------------------------------------
 
 SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    'django-insecure-local-development-key-change-this'
+    "SECRET_KEY",
+    "django-insecure-local-development-key-change-this"
 )
 
-DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
 
 ALLOWED_HOSTS = [
-    '127.0.0.1',
-    'localhost',
+    "127.0.0.1",
+    "localhost",
 ]
 
 if RENDER_HOST:
     ALLOWED_HOSTS.append(RENDER_HOST)
 
-# Allow additional hosts supplied through environment variable
-EXTRA_ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '')
+EXTRA_ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "")
 
 if EXTRA_ALLOWED_HOSTS:
     ALLOWED_HOSTS.extend(
         host.strip()
-        for host in EXTRA_ALLOWED_HOSTS.split(',')
+        for host in EXTRA_ALLOWED_HOSTS.split(",")
         if host.strip()
     )
 
@@ -42,14 +41,13 @@ if EXTRA_ALLOWED_HOSTS:
 # --------------------------------------------------
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-
-    'wellness',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "wellness",
 ]
 
 
@@ -58,106 +56,87 @@ INSTALLED_APPS = [
 # --------------------------------------------------
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-
-    'whitenoise.middleware.WhiteNoiseMiddleware',
-
-    'django.contrib.sessions.middleware.SessionMiddleware',
-
-    'django.middleware.common.CommonMiddleware',
-
-    'django.middleware.csrf.CsrfViewMiddleware',
-
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-
-    'django.contrib.messages.middleware.MessageMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
 ]
 
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = "config.urls"
 
 
 # --------------------------------------------------
-# TEMPLATE SETTINGS
+# TEMPLATES
 # --------------------------------------------------
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-
-        'DIRS': [
-            BASE_DIR / 'wellness' / 'templates',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
+            BASE_DIR / "wellness" / "templates",
         ],
-
-        'APP_DIRS': True,
-
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.template.context_processors.csrf',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.template.context_processors.csrf",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
-
     {
-        'BACKEND': 'django.template.backends.jinja2.Jinja2',
-
-        'DIRS': [
-            BASE_DIR / 'wellness' / 'templates',
+        "BACKEND": "django.template.backends.jinja2.Jinja2",
+        "DIRS": [
+            BASE_DIR / "wellness" / "templates",
         ],
-
-        'APP_DIRS': True,
-
-        'OPTIONS': {
-            'environment': 'wellness.jinja2.environment',
-
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.template.context_processors.csrf',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "environment": "wellness.jinja2.environment",
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.template.context_processors.csrf",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
 ]
 
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = "config.wsgi.application"
 
 
 # --------------------------------------------------
-# DATABASE SETTINGS
+# DATABASE - SQLITE ONLY
 # --------------------------------------------------
 
-DATABASE_URL = os.environ.get('DATABASE_URL', '')
+# Local development:
+# Uses project folder/db.sqlite3
+#
+# Render:
+# Set SQLITE_PATH=/var/data/db.sqlite3
+# and attach a Persistent Disk mounted at /var/data.
 
-if DATABASE_URL:
-    try:
-        import dj_database_url
+SQLITE_PATH = os.environ.get(
+    "SQLITE_PATH",
+    str(BASE_DIR / "db.sqlite3")
+)
 
-        DATABASES = {
-            'default': dj_database_url.parse(
-                DATABASE_URL,
-                conn_max_age=600,
-                ssl_require=True,
-            )
-        }
-
-    except ImportError:
-        raise ImportError(
-            'Install dj-database-url to use DATABASE_URL.'
-        )
-
-else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": SQLITE_PATH,
+        "OPTIONS": {
+            "timeout": 20,
+        },
     }
+}
 
 
 # --------------------------------------------------
@@ -166,27 +145,27 @@ else:
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': (
-            'django.contrib.auth.password_validation.'
-            'UserAttributeSimilarityValidator'
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "UserAttributeSimilarityValidator"
         ),
     },
     {
-        'NAME': (
-            'django.contrib.auth.password_validation.'
-            'MinimumLengthValidator'
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "MinimumLengthValidator"
         ),
     },
     {
-        'NAME': (
-            'django.contrib.auth.password_validation.'
-            'CommonPasswordValidator'
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "CommonPasswordValidator"
         ),
     },
     {
-        'NAME': (
-            'django.contrib.auth.password_validation.'
-            'NumericPasswordValidator'
+        "NAME": (
+            "django.contrib.auth.password_validation."
+            "NumericPasswordValidator"
         ),
     },
 ]
@@ -196,48 +175,44 @@ AUTH_PASSWORD_VALIDATORS = [
 # AUTHENTICATION
 # --------------------------------------------------
 
-LOGIN_URL = '/login'
-
-LOGIN_REDIRECT_URL = '/home'
-
-LOGOUT_REDIRECT_URL = '/'
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/home/"
+LOGOUT_REDIRECT_URL = "/"
 
 
 # --------------------------------------------------
 # STATIC FILES
 # --------------------------------------------------
 
-STATIC_URL = '/static/'
-
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STORAGES = {
-    'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
-
-    'staticfiles': {
-        'BACKEND': (
-            'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
         ),
     },
 }
 
 
 # --------------------------------------------------
-# CSRF AND HTTPS SETTINGS
+# CSRF AND HTTPS
 # --------------------------------------------------
 
 CSRF_TRUSTED_ORIGINS = []
 
 if RENDER_HOST:
     CSRF_TRUSTED_ORIGINS.append(
-        f'https://{RENDER_HOST}'
+        f"https://{RENDER_HOST}"
     )
 
 SECURE_PROXY_SSL_HEADER = (
-    'HTTP_X_FORWARDED_PROTO',
-    'https',
+    "HTTP_X_FORWARDED_PROTO",
+    "https",
 )
 
 
@@ -246,7 +221,6 @@ SECURE_PROXY_SSL_HEADER = (
 # --------------------------------------------------
 
 SESSION_COOKIE_HTTPONLY = True
-
 CSRF_COOKIE_HTTPONLY = False
 
 if not DEBUG and RENDER_HOST:
@@ -258,12 +232,10 @@ if not DEBUG and RENDER_HOST:
 # INTERNATIONALIZATION
 # --------------------------------------------------
 
-LANGUAGE_CODE = 'en-us'
-
-TIME_ZONE = 'Asia/Kolkata'
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "Asia/Kolkata"
 
 USE_I18N = True
-
 USE_TZ = True
 
 
@@ -271,4 +243,4 @@ USE_TZ = True
 # DEFAULT PRIMARY KEY
 # --------------------------------------------------
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
