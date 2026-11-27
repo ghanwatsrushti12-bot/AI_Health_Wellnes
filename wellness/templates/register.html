@@ -4,7 +4,7 @@
 {% set hide_nav = true %}
 
 {% block title %}Create account · {{ app_name }}{% endblock %}
-
+{{ csrf_input }}
 {% block header %}
 {{ page_header('Create your account', url_for('main.welcome')) }}
 {% endblock %}
