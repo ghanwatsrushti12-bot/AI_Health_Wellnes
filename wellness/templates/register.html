@@ -1,22 +1,159 @@
+
 {% extends "base.html" %}
 {% from "_macros.html" import page_header %}
 {% set hide_nav = true %}
+
 {% block title %}Create account · {{ app_name }}{% endblock %}
-{% block header %}{{ page_header('Create your account', url_for('main.welcome')) }}{% endblock %}
+
+{% block header %}
+{{ page_header('Create your account', url_for('main.welcome')) }}
+{% endblock %}
+
 {% block content %}
+
 <form method="post" class="card card-pad stack" novalidate>
-  <input type="hidden" name="csrf_token" value="{% raw %}{{ csrf_input }}{% endraw %}">
-  <div class="field"><label for="name">First name <span class="muted">(optional)</span></label>
-    <input class="input" id="name" name="name" maxlength="80" autocomplete="given-name" value="{{ form.get('name', '') }}"></div>
-  <div class="field"><label for="email">Email</label>
-    <input class="input" id="email" name="email" type="email" autocomplete="email" required value="{{ form.get('email', '') }}"></div>
-  <div class="field"><label for="password">Password <span class="muted">(8+ characters)</span></label>
-    <input class="input" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
-  <div class="field"><label for="confirm">Confirm password</label>
-    <input class="input" id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required></div>
-  <aside class="notice"><b>Privacy &amp; disclaimer.</b> {{ DISCLAIMER }} Your records are private to your account and you can export or delete them any time.</aside>
-  <label class="check"><input type="checkbox" name="agree" required> I understand and accept the privacy notice and health disclaimer.</label>
-  <button class="btn btn-primary btn-block" type="submit">Create account</button>
-  <p class="center muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+
+  {{ csrf_input }}
+
+  <div class="field">
+    <label for="name">
+      First name <span class="muted">(optional)</span>
+    </label>
+    <input
+      class="input"
+      id="name"
+      name="name"
+      maxlength="80"
+      autocomplete="given-name"
+      value="{{ form.get('name', '') }}">
+  </div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input
+      class="input"
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      value="{{ form.get('email', '') }}">
+  </div>
+
+  <div class="field">
+    <label for="password">
+      Password <span class="muted">(8+ characters)</span>
+    </label>
+    <input
+      class="input"
+      id="password"
+      name="password"
+      type="password"
+      minlength="8"
+      autocomplete="new-password"
+      required>
+  </div>
+
+  <div class="field">
+    <label for="confirm">Confirm password</label>
+    <input
+      class="input"
+      id="confirm"
+      name="confirm"
+      type="password"
+      minlength="8"
+      autocomplete="new-password"
+      required>
+  </div>
+
+  <aside class="notice">
+    <b>Privacy &amp; disclaimer.</b>
+    {{ DISCLAIMER }}
+    Your records are private to your account and you can export or delete them any time.
+  </aside>
+
+  <label class="check">
+    <input type="checkbox" name="agree" required>
+    I understand and accept the privacy notice and health disclaimer.
+  </label>
+
+  <button class="btn btn-primary btn-block" type="submit">
+    Create account
+  </button>
+
+  <p class="center muted">
+    Already registered?
+    <a href="{{ url_for('auth.login') }}">Log in</a>
+  </p>
+
+</form
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% set hide_nav = true %}
+
+{% block title %}Create account · {{ app_name }}{% endblock %}
+
+{% block header %}
+{{ page_header('Create your account', url_for('main.welcome')) }}
+{% endblock %}
+
+{% block content %}
+
+<form method="POST" action="{{ request.path }}" class="card card-pad stack" novalidate>
+
+    {{ csrf_input }}
+
+    <div class="field">
+        <label for="name">First name <span class="muted">(optional)</span></label>
+        <input class="input" id="name" name="name"
+               maxlength="80" autocomplete="given-name"
+               value="{{ form.get('name', '') }}">
+    </div>
+
+    <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" name="email"
+               type="email" autocomplete="email"
+               required value="{{ form.get('email', '') }}">
+    </div>
+
+    <div class="field">
+        <label for="password">Password <span class="muted">(8+ characters)</span></label>
+        <input class="input" id="password" name="password"
+               type="password" minlength="8"
+               autocomplete="new-password" required>
+    </div>
+
+    <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input class="input" id="confirm" name="confirm"
+               type="password" minlength="8"
+               autocomplete="new-password" required>
+    </div>
+
+    <aside class="notice">
+        <b>Privacy &amp; disclaimer.</b>
+        {{ DISCLAIMER }}
+        Your records are private to your account and you can export or delete them any time.
+    </aside>
+
+    <label class="check">
+        <input type="checkbox" name="agree" required>
+        I understand and accept the privacy notice and health disclaimer.
+    </label>
+
+    <button class="btn btn-primary btn-block" type="submit">
+        Create account
+    </button>
+
+    <p class="center muted">
+        Already registered?
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+    </p>
+
 </form>
+
+{% endblock %}
+>
+
 {% endblock %}
