@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% set hide_nav = false %}
+{% block title %}Help &amp; Support · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Help & Support', url_for('profile.profile') if current_user.is_authenticated else url_for('main.welcome')) }}{% endblock %}
+{% block content %}
+<aside class="notice danger"><b>In an emergency</b> {{ EMERGENCY_TEXT }}</aside>
+<section class="stack">
+  <details class="card card-pad" open><summary><b>How do I log symptoms?</b></summary><p>Open Symptom Log from the bottom bar, pick one or more symptoms, choose a date and severity (1 to 5), then Save. You can edit or delete entries from the history page.</p></details>
+  <details class="card card-pad"><summary><b>How does the analysis work?</b></summary><p>It counts patterns in your own saved records using simple, visible rules. It is not a medical tool and cannot diagnose anything.</p></details>
+  <details class="card card-pad"><summary><b>Is period tracking required?</b></summary><p>No. It is optional, off by default, and can be turned on or off in Girls Health or Settings.</p></details>
+  <details class="card card-pad"><summary><b>How do I install the app or invite a friend?</b></summary><p>Use the Share button to send a WhatsApp invite containing only a link. To install, use your browser menu: Install app (Android) or Share, then Add to Home Screen (iPhone).</p></details>
+  <details class="card card-pad"><summary><b>How do I get or delete my data?</b></summary><p>Profile, then Export my data downloads a CSV. Settings, then Delete account permanently removes everything.</p></details>
+  <details class="card card-pad"><summary><b>Who can I contact about a problem with the app?</b></summary><p>This app has no built-in support desk. Please contact the person or organisation that runs this site. For medical questions, contact a healthcare professional.</p></details>
+</section>
+{% endblock %}

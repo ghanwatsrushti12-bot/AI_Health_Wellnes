@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon, empty %}
+{% block title %}Health Education Hub · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Health Education Hub', url_for('main.home') if current_user.is_authenticated else url_for('main.welcome')) }}{% endblock %}
+{% block content %}
+<form method="get" class="search" role="search">
+  <input type="hidden" name="cat" value="{{ cat }}">
+  <label class="sr" for="q">Search articles</label>
+  <input class="input" id="q" name="q" type="search" placeholder="Search articles…" value="{{ q }}">
+  <button class="icon-btn" type="submit" aria-label="Search">{{ icon('search') }}</button>
+</form>
+<nav class="tabs scroll" aria-label="Categories">
+  {% for key, label in cats %}<a class="tab {{ 'active' if cat == key }}" href="{{ url_for('content.education', cat=key, q=q or None) }}">{{ label }}</a>{% endfor %}
+</nav>
+{% if articles %}
+<div class="stack">
+  {% for a in articles %}
+  <a class="card card-pad article-card" href="{{ url_for('content.article', slug=a.slug) }}">
+    <span class="row-ic big">{{ a.emoji }}</span>
+    <span class="grow"><b>{{ a.title }}</b><small class="block muted">{{ a.summary }}</small><small class="block tiny">{{ a.minutes }} min read</small></span>
+    {{ icon('chev') }}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+{{ empty('🔍', 'No articles found', 'Try a different word or category.', url_for('content.education'), 'Show all') }}
+{% endif %}
+<aside class="notice"><b>When to consult a professional.</b> Warning signs that should not be ignored are covered in <a href="{{ url_for('content.article', slug='when-to-consult-a-professional') }}">this guide</a>.</aside>
+{% endblock %}

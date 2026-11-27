@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon %}
+{% block title %}AI Chat Assistant · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('AI Chat Assistant', url_for('main.home'), 'Rules-based wellness assistant') }}{% endblock %}
+{% block pageclass %}chat-page{% endblock %}
+{% block content %}
+<div class="chat-log" id="chat-log" aria-live="polite">
+  <div class="msg bot"><span class="avatar" aria-hidden="true">🤖</span><div class="bubble">Hi! I'm your wellness assistant. Ask me anything about your health or wellness, like symptoms, sleep or stress. I share general information from a built-in library, not medical advice or diagnosis.</div></div>
+  {% for m in history %}
+  <div class="msg {{ 'me' if m.role == 'user' else 'bot' }}">{% if m.role != 'user' %}<span class="avatar" aria-hidden="true">🤖</span>{% endif %}<div class="bubble">{{ m.text }}</div></div>
+  {% endfor %}
+  <div class="msg bot typing" id="typing" hidden><span class="avatar" aria-hidden="true">🤖</span><div class="bubble"><i></i><i></i><i></i></div></div>
+</div>
+<div class="sugg" id="sugg"><p class="muted tiny">Here are some questions you can try:</p>
+  {% for q in suggested %}<button type="button" class="sugg-btn" data-q="{{ q }}">{{ q }}</button>{% endfor %}</div>
+<form id="chat-form" class="chat-form" autocomplete="off">
+  <label class="sr" for="chat-input">Your question</label>
+  <input class="input" id="chat-input" maxlength="500" placeholder="Type your question…" required>
+  <button class="send" type="submit" aria-label="Send">{{ icon('send') }}</button>
+</form>
+<div class="row between">
+  <p class="muted tiny">Your questions are answered on this server and never sent to an outside AI service.</p>
+  {% if history %}<form method="post" action="{{ url_for('content.chat_clear') }}" data-confirm="Clear your saved chat history?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm" type="submit">Clear</button></form>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>{% endblock %}

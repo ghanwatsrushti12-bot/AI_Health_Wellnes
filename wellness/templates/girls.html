@@ -1,0 +1,202 @@
+
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon %}
+
+{% block title %}Girls Health · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Girls Health', url_for('main.home')) }}{% endblock %}
+
+{% block content %}
+
+{% if not enabled %}
+
+<section class="card card-pad stack period-card">
+  <h2>🌸 Menstrual cycle tracker <span class="pill">Optional</span></h2>
+  <p>Period tracking is completely optional and off by default. Turn it on only if it is useful for you. You can turn it off at any time and your saved records stay private.</p>
+
+  <form method="post" action="{{ url_for('main.girls_tracking') }}">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <input type="hidden" name="enabled" value="1">
+    <button class="btn btn-primary btn-block" type="submit">Turn on cycle tracking</button>
+  </form>
+</section>
+
+{% else %}
+
+<section class="card card-pad stack period-card">
+  <h2>🩸 Period Tracker <small class="muted">Stay informed, stay prepared!</small></h2>
+
+  {% if summary %}
+  <div class="stats-4">
+    <div><small>Last Period</small><b>{{ summary.last.start_date|fmtdate }}</b></div>
+    <div><small>Next Period (estimate)</small><b>{{ summary.next|fmtdate }}</b></div>
+    <div><small>Cycle Length</small><b>{{ summary.last.cycle_length }} days</b></div>
+    <div><small>Period Duration</small><b>{{ summary.last.period_length }} days</b></div>
+  </div>
+
+  <div class="timeline" role="img" aria-label="Cycle day {{ summary.cycle_day }} of {{ summary.last.cycle_length }}">
+    <div class="tl-period" data-period-width="{{ summary.period_pct }}"></div>
+    <div class="tl-today" data-today-position="{{ summary.progress }}"></div>
+  </div>
+
+  <p class="muted tiny row between">
+    <span>Day 1</span>
+    <span>Today: day {{ summary.cycle_day }}</span>
+    <span>Day {{ summary.last.cycle_length }}</span>
+  </p>
+
+  <p>
+    {% if summary.in_period %}
+      You are probably on day {{ summary.cycle_day }} of your period (it was recorded as {{ summary.last.period_length }} days).
+    {% elif summary.late_days %}
+      Your estimated date was {{ summary.late_days }} day(s) ago. Cycles vary. Record the new start date when your period begins.
+    {% elif summary.days_until == 0 %}
+      Your period is estimated to start today.
+    {% else %}
+      Your next period is estimated in {{ summary.days_until }} day(s).
+    {% endif %}
+
+    {% if summary.records|length > 1 %}
+      Your recorded cycles average {{ summary.avg_cycle }} days.
+    {% endif %}
+  </p>
+
+  <p class="muted tiny">Predictions are estimates based on the cycle length you entered, not guarantees. Stress, illness and growing up can all shift timing.</p>
+
+  {% else %}
+  <p class="muted">No cycle records yet. Add the first day of your last period below to see an estimate.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Track Your Cycle</h2>
+
+  <div class="tiles four">
+    <a class="tile t-pink" href="#cycle-form"><span class="tile-ic">🩸</span><b>Flow</b></a>
+    <a class="tile t-pink" href="{{ url_for('main.symptom_log', symptoms='cramps') }}"><span class="tile-ic">😣</span><b>Cramps</b></a>
+    <a class="tile t-yellow" href="{{ url_for('main.correlation') }}"><span class="tile-ic">🙂</span><b>Mood</b></a>
+    <a class="tile t-lavender" href="{{ url_for('main.symptom_log', symptoms='headache') }}"><span class="tile-ic">🤕</span><b>Headache</b></a>
+  </div>
+</section>
+
+<form method="post" action="/girls/cycle/add" class="card card-pad stack" id="cycle-form">
+  <h2 class="small-h">{{ 'Update cycle information' if summary else 'Add cycle information' }}</h2>
+
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+  <div class="field">
+    <label for="start_date">First day of last period</label>
+    <input class="input" type="date" id="start_date" name="start_date" max="{{ today.isoformat() }}" required>
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="cycle_length">Average cycle length (days)</label>
+      <input class="input" type="number" id="cycle_length" name="cycle_length" min="15" max="90" value="{{ summary.last.cycle_length if summary else 28 }}">
+    </div>
+
+    <div class="field">
+      <label for="period_length">Period duration (days)</label>
+      <input class="input" type="number" id="period_length" name="period_length" min="1" max="15" value="{{ summary.last.period_length if summary else 5 }}">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="flow">Flow</label>
+    <select class="input" id="flow" name="flow">
+      {% for k, l in flows %}
+      <option value="{{ k }}" {{ 'selected' if k == 'medium' else '' }}>{{ l }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="cnotes">Notes <span class="muted">(optional)</span></label>
+    <input class="input" id="cnotes" name="notes" maxlength="500">
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit">Save cycle</button>
+</form>
+
+<section>
+  <h2>Cycle history</h2>
+
+  {% if summary %}
+  <div class="card list">
+    {% for r in summary.records[:12] %}
+    <div class="list-row">
+      <span class="row-ic">🩸</span>
+
+      <span class="grow">
+        <b>{{ r.start_date|fmtdate }}</b>
+        <small>{{ r.period_length }}-day period · {{ r.cycle_length }}-day cycle · {{ r.flow }} flow</small>
+      </span>
+
+      <form method="post" action="/girls/cycle/{{ r.id }}/delete" data-confirm="Delete this cycle record?">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        <button class="icon-btn" aria-label="Delete record" type="submit">{{ icon('trash') }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <p class="muted">Your history will appear here.</p>
+  {% endif %}
+</section>
+
+<section class="card list">
+  <a class="list-row" href="/profile">
+    <span class="row-ic">🔔</span>
+    <span class="grow">
+      <b>Period reminders</b>
+      <small>Get notified before your period (Settings)</small>
+    </span>
+    {{ icon('chev') }}
+  </a>
+</section>
+
+<form method="post" action="{{ url_for('main.girls_tracking') }}" data-confirm="Turn off cycle tracking? Your saved records are kept.">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <input type="hidden" name="enabled" value="0">
+  <button class="btn btn-ghost btn-block" type="submit">Turn off cycle tracking</button>
+</form>
+
+{% endif %}
+
+<section>
+  <h2>Learn more</h2>
+  <div class="card list">
+    {% for a in articles %}
+    <a class="list-row" href="/education">
+      <span class="row-ic">{{ a.emoji }}</span>
+      <span class="grow">
+        <b>{{ a.title }}</b>
+        <small>{{ a.minutes }} min read</small>
+      </span>
+      {{ icon('chev') }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<aside class="notice">
+  <b>When to seek professional advice.</b>
+  Talk to a doctor about very heavy bleeding, severe pain that stops daily life, periods that stop for 3 months, bleeding between periods, or if you are worried.
+  {{ DISCLAIMER }}
+</aside>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".tl-period[data-period-width]").forEach(function (element) {
+    const width = Number(element.dataset.periodWidth);
+    element.style.width = Math.max(0, Math.min(100, width)) + "%";
+  });
+
+  document.querySelectorAll(".tl-today[data-today-position]").forEach(function (element) {
+    const position = Number(element.dataset.todayPosition);
+    element.style.left = Math.max(0, Math.min(100, position)) + "%";
+  });
+});
+</script>
+
+{% endblock %}

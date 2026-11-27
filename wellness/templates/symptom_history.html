@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon, empty %}
+{% block title %}Symptom history · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Symptom History', url_for('main.symptom_log')) }}{% endblock %}
+{% block content %}
+<a class="btn btn-primary btn-block" href="{{ url_for('main.symptom_log') }}">{{ icon('plus') }} New entry</a>
+{% if entries %}
+<div class="stack" id="history-list">
+  {% for e in entries %}
+  <article class="card card-pad entry" data-entry="{{ e.id }}">
+    <div class="row between"><b>{{ e.log_date|fmtdate }}</b><span class="pill sev-{{ e.severity }}">Severity {{ e.severity }}/5</span></div>
+    <p class="entry-tags">{% for k in e.keys %}<span class="tag">{{ emoji[k] }} {{ labels[k] }}</span>{% endfor %}</p>
+    {% if e.notes %}<p class="muted">{{ e.notes }}</p>{% endif %}
+    <div class="row gap">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('main.symptom_edit', entry_id=e.id) }}">{{ icon('edit') }} Edit</a>
+      <button class="btn btn-danger-ghost btn-sm" type="button" data-delete-entry="{{ e.id }}" data-confirm="Delete the {{ e.log_date|fmtdate }} entry? This cannot be undone.">{{ icon('trash') }} Delete</button>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{{ empty('📝', 'No entries yet', 'Save your first symptom log and it will show up here.', url_for('main.symptom_log'), 'Log symptoms') }}
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/symptoms.js') }}" defer></script>{% endblock %}

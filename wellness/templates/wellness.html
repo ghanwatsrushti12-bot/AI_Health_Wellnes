@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty %}
+{% block title %}Wellness Suggestions · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Wellness Suggestions', url_for('main.home')) }}{% endblock %}
+{% block content %}
+<nav class="tabs" aria-label="Suggestion type">
+  <a class="tab {{ 'active' if tab == 'daily' }}" href="{{ url_for('main.wellness', tab='daily') }}">Daily</a>
+  <a class="tab {{ 'active' if tab == 'symptom' }}" href="{{ url_for('main.wellness', tab='symptom') }}">Symptom Based</a>
+  <a class="tab {{ 'active' if tab == 'period' }}" href="{{ url_for('main.wellness', tab='period') }}">Period Care</a>
+</nav>
+{% if cards %}
+<div class="stack">
+  {% for c in cards %}
+  <article class="card card-pad sug" data-sug-card="{{ c.key }}">
+    <div class="row gap top">
+      <span class="row-ic t-{{ c.tone }}">{{ c.icon }}</span>
+      <div class="grow"><b>{{ c.title }}</b><small class="block muted">{{ c.short }}</small>
+        {% if c.reason %}<small class="block reason">{{ c.reason }}</small>{% endif %}</div>
+    </div>
+    <details><summary>More guidance</summary><p>{{ c.more }}</p><a href="{{ c.action_url }}">{{ c.action_label }} →</a></details>
+    <div class="row gap">
+      <button type="button" class="btn btn-sm {{ 'btn-primary' if c.state and c.state.done_today else 'btn-ghost' }}" data-sug="{{ c.key }}" data-field="done"
+              aria-pressed="{{ 'true' if c.state and c.state.done_today else 'false' }}">{{ '✓ Done today' if c.state and c.state.done_today else 'Mark done' }}</button>
+      <button type="button" class="btn btn-sm {{ 'btn-primary' if c.state and c.state.saved else 'btn-ghost' }}" data-sug="{{ c.key }}" data-field="saved"
+              aria-pressed="{{ 'true' if c.state and c.state.saved else 'false' }}">{{ '★ Saved' if c.state and c.state.saved else '☆ Save' }}</button>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{{ empty('🔍', 'No symptom-based suggestions yet', 'Log a few symptoms and suggestions that match them will appear here.', url_for('main.symptom_log'), 'Log symptoms') }}
+{% endif %}
+<p class="muted tiny center">General wellness ideas only. No medicines or treatments are recommended here. {{ DISCLAIMER }}</p>
+{% endblock %}

@@ -1,0 +1,25 @@
+/* Small phones */
+@media (max-width: 360px) {
+  .page { padding-inline: 12px; } h1 { font-size: 1.3rem; }
+  .tiles, .chip-grid { gap: 8px; } .tile { min-height: 96px; padding-inline: 4px; } .tile b { font-size: .76rem; }
+  .freq { grid-template-columns: 90px 1fr 22px; } .tiles.four { grid-template-columns: repeat(2, 1fr); }
+}
+/* Tablets: roomier single column inside a centred card */
+@media (min-width: 640px) {
+  body { background: radial-gradient(circle at 20% 10%, #e7ddff 0, transparent 40%), radial-gradient(circle at 90% 90%, #d9efff 0, transparent 40%), var(--bg); }
+  .app { max-width: 640px; box-shadow: 0 0 60px rgba(80, 90, 160, .12); } .bottom-nav { max-width: 640px; }
+  .page { padding-inline: 28px; } .tiles { grid-template-columns: repeat(4, 1fr); }
+  .chip-grid { grid-template-columns: repeat(5, 1fr); }
+}
+/* Desktop: wider centred app with a two-column dashboard grid */
+@media (min-width: 1000px) {
+  .app { max-width: 960px; border-radius: 28px; margin-block: 24px; min-height: calc(100vh - 48px); overflow: clip; }
+  .app.has-nav { padding-bottom: 96px; }
+  .bottom-nav { max-width: 560px; bottom: 16px; border-radius: 24px; }
+  .page { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .page > h1, .page > h2, .page > section, .page > .notice, .page > p, .page > nav, .page > form, .page > .btn, .page > .stack, .page > details, .page > .empty, .page > a.btn { grid-column: auto; }
+  .page > .tabs, .page > .search, .page > .notice, .page > .hero, .page > .chip-grid, .page > .empty, .page > .tiles { grid-column: 1 / -1; }
+  .welcome.page { grid-template-columns: 1fr 1fr; } .welcome .hero { grid-row: span 3; position: sticky; top: 24px; }
+  .chat-page, .chat-page > * { grid-column: 1 / -1; } .chat-form { bottom: 110px; }
+  .flashes { width: 480px; } .tiles { grid-template-columns: repeat(4, 1fr); }
+}

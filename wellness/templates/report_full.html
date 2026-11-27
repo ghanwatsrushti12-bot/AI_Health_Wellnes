@@ -1,0 +1,23 @@
+{% extends "reports.html" %}
+{% block title %}Full report · {{ app_name }}{% endblock %}
+{% block full_extra %}
+<section class="card card-pad stack">
+  <h2 class="small-h">Full report: {{ r.label }}</h2>
+  <p class="muted">Generated {{ today|fmtdate }} for {{ current_user.first_name }} from your saved records only.</p>
+  <table class="table">
+    <tr><th>Wellness score (non-clinical)</th><td>{{ r.score if r.score is not none else 'no data' }} ({{ r.score_label }})</td></tr>
+    <tr><th>Symptom entries</th><td>{{ r.entries }}</td></tr>
+    <tr><th>Mood entries</th><td>{{ r.mood_entries }}{% if r.avg_mood is not none %} (average {{ r.avg_mood }}/5){% endif %}</td></tr>
+    <tr><th>Days with entries</th><td>{{ r.analysis.logged_days }}</td></tr>
+    {% if r.analysis.severity %}<tr><th>Severity, last 7 days</th><td>{{ r.analysis.severity.level }} (average {{ r.analysis.severity.avg }}/5, highest {{ r.analysis.severity.max }})</td></tr>{% endif %}
+    {% if r.cycle %}<tr><th>Period tracking</th><td>Last period {{ r.cycle.last.start_date|fmtdate }}; estimated next {{ r.cycle.next|fmtdate }}; {{ r.cycles_in_range }} cycle record(s) in range</td></tr>{% endif %}
+  </table>
+  {% if r.mood_counts %}<h3>Moods</h3><p>{% for k, l, e, n in r.mood_counts %}{{ e }} {{ l }}: {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+  {% if r.analysis.factors %}<h3>Everyday factors to consider</h3>{% for f in r.analysis.factors %}<p><b>{{ f.label }}:</b> {{ f.tips|join(', ') }}</p>{% endfor %}{% endif %}
+  <p class="muted tiny">Observations count same-day co-occurrence and never prove cause. Bring this report to a healthcare professional if you have concerns.</p>
+</section>
+<div class="row gap">
+  <button class="btn btn-primary" type="button" data-print>Print / Save as PDF</button>
+  <a class="btn btn-ghost" href="{{ url_for('reports.reports', range=r.days) }}">Back to summary</a>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty %}
+{% block title %}Offline · {{ app_name }}{% endblock %}
+{% block content %}
+{{ empty('📡', 'You are offline', 'Your private health records are never stored on this device for offline use. Reconnect to the internet to continue.', url_for('main.welcome'), 'Try again') }}
+{% endblock %}

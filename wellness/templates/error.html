@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty %}
+{% block title %}{{ code }} · {{ app_name }}{% endblock %}
+{% block content %}
+{{ empty('🧭', 'Error ' ~ code, message, url_for('main.welcome'), 'Back to start') }}
+{% endblock %}

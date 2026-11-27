@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% set hide_nav = true %}
+{% block title %}Log in · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Welcome back', url_for('main.welcome')) }}{% endblock %}
+{% block content %}
+<form method="post" class="card card-pad stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label for="email">Email</label>
+    <input class="input" id="email" name="email" type="email" autocomplete="email" required value="{{ form.get('email', '') }}"></div>
+  <div class="field"><label for="password">Password</label>
+    <input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <label class="check"><input type="checkbox" name="remember" checked> Keep me signed in on this device</label>
+  <button class="btn btn-primary btn-block" type="submit">Log in</button>
+  <p class="center muted">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</form>
+{% endblock %}

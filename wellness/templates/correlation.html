@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, mood_chip, empty %}
+
+{% block title %}Mood &amp; Symptoms · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Mood & Symptom Correlation', url_for('main.home')) }}{% endblock %}
+
+{% block content %}
+
+<div class="tabs" role="tablist">
+  <button class="tab active" role="tab" type="button" data-tab="overview">Overview</button>
+  <button class="tab" role="tab" type="button" data-tab="mood">Mood</button>
+  <button class="tab" role="tab" type="button" data-tab="symptoms">Symptoms</button>
+</div>
+
+<section data-panel="overview" class="stack">
+  <div class="card card-pad stack">
+    <h2 class="small-h">Mood this week</h2>
+    <div class="chart" data-chart="mood"></div>
+  </div>
+
+  <div class="card card-pad stack">
+    <h2 class="small-h">Symptom entries this week</h2>
+    <div class="chart" data-chart="symptoms"></div>
+  </div>
+
+  <div class="card card-pad stack">
+    <h2 class="small-h">Observed correlations</h2>
+
+    {% if pairs %}
+      {% for p in pairs %}
+      <div class="corr">
+        <span>
+          <b>{{ p.la }}</b> ↔ <b>{{ p.lb }}</b>
+          <small class="block muted">Same day on {{ p.shared }} days ({{ p.pct }}%)</small>
+        </span>
+        <span class="pill str-{{ p.strength|lower }}">{{ p.strength }} correlation</span>
+      </div>
+      {% endfor %}
+
+    {% elif logged < 7 %}
+      {{ empty('📈', 'Keep logging to see patterns', 'Correlations appear once you have entries on at least 7 different days. You have ' ~ logged ~ ' so far.', url_for('main.symptom_log'), 'Log symptoms') }}
+
+    {% else %}
+      <p class="muted">No pair of items showed up together often enough to mention. That is fine.</p>
+    {% endif %}
+
+    <p class="muted tiny">Things appearing on the same days does not mean one causes the other.</p>
+  </div>
+</section>
+
+<section data-panel="mood" class="stack" hidden>
+  <form method="post" action="/mood/save" class="card card-pad stack">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+    <h2 class="small-h">How are you feeling today?</h2>
+
+    <div class="mood-grid">
+      {% for m in moods %}
+        {{ mood_chip(m, today_mood and today_mood.mood == m[0]) }}
+      {% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="sleep_hours">Hours slept last night <span class="muted">(optional)</span></label>
+      <input class="input" type="number" step="0.5" min="0" max="24" id="sleep_hours" name="sleep_hours"
+        value="{{ today_mood.sleep_hours if today_mood and today_mood.sleep_hours is not none else '' }}">
+    </div>
+
+    <div class="field">
+      <label for="mnotes">Note <span class="muted">(optional)</span></label>
+      <input class="input" id="mnotes" name="notes" maxlength="500"
+        value="{{ today_mood.notes if today_mood else '' }}">
+    </div>
+
+    <button class="btn btn-primary btn-block" type="submit">
+      {{ "Update today's mood" if today_mood else "Save mood" }}
+    </button>
+  </form>
+
+  <h2>Mood history</h2>
+
+  {% if recent %}
+  <div class="card list">
+    {% for m in recent %}
+    <div class="list-row">
+      <span class="row-ic">{{ mood_emoji[m.mood] }}</span>
+      <span class="grow">
+        <b>{{ mood_label[m.mood] }}</b>
+        <small>
+          {{ m.entry_date|fmtdate }}
+          {% if m.sleep_hours is not none %} · {{ m.sleep_hours|round(1) }} h sleep{% endif %}
+          {% if m.notes %} · {{ m.notes }}{% endif %}
+        </small>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    {{ empty('🙂', 'No moods recorded', 'Save how you feel above to start your mood history.') }}
+  {% endif %}
+</section>
+
+<section data-panel="symptoms" class="stack" hidden>
+  <div class="card card-pad stack">
+    <h2 class="small-h">Symptom frequency (last 7 days)</h2>
+
+    {% if freq %}
+      {% for key, label, emoji, n in freq %}
+      <div class="freq">
+        <span>{{ emoji }} {{ label }}</span>
+        <span class="bar">
+          <i data-bar-width="{{ (100 * n / max_freq)|round }}"></i>
+        </span>
+        <b>{{ n }}</b>
+      </div>
+      {% endfor %}
+    {% else %}
+      {{ empty('🌿', 'No symptoms this week', 'Nothing logged in the last 7 days.', url_for('main.symptom_log'), 'Log symptoms') }}
+    {% endif %}
+  </div>
+</section>
+
+<script type="application/json" id="chart-data">{{ chart|default({})|tojson }}</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("[data-bar-width]").forEach(function (bar) {
+    const width = Number(bar.dataset.barWidth);
+    bar.style.width = Math.max(0, Math.min(100, width)) + "%";
+  });
+});
+</script>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

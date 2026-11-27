@@ -1,0 +1,48 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'home' %}<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+{%- elif name == 'log' %}<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>
+{%- elif name == 'chart' %}<path d="M5 20v-7M12 20V5M19 20v-10"/>
+{%- elif name == 'user' %}<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+{%- elif name == 'bell' %}<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>
+{%- elif name == 'back' %}<path d="M15 5l-7 7 7 7"/>
+{%- elif name == 'chev' %}<path d="M9 5l7 7-7 7"/>
+{%- elif name == 'share' %}<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>
+{%- elif name == 'send' %}<path d="M4 12l16-8-6 16-3-7z"/>
+{%- elif name == 'plus' %}<path d="M12 5v14M5 12h14"/>
+{%- elif name == 'edit' %}<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>
+{%- elif name == 'trash' %}<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+{%- elif name == 'search' %}<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{% macro page_header(title, back=None, sub=None) -%}
+<header class="topbar">
+  {% if back %}<a class="icon-btn" href="{{ back }}" aria-label="Back">{{ icon('back') }}</a>{% else %}<span class="icon-btn ghost"></span>{% endif %}
+  <div class="topbar-title"><h1>{{ title }}</h1>{% if sub %}<p>{{ sub }}</p>{% endif %}</div>
+  <span class="icon-btn ghost"></span>
+</header>
+{%- endmacro %}
+
+{% macro symptom_chip(s, checked) -%}
+<label class="chip t-{{ s[4] }}">
+  <input type="checkbox" name="symptoms" value="{{ s[0] }}" {{ 'checked' if checked }}>
+  <span class="chip-body"><span class="chip-emoji" aria-hidden="true">{{ s[3] }}</span><b>{{ s[1] }}</b>{% if s[2] %}<small>{{ s[2] }}</small>{% endif %}</span>
+</label>
+{%- endmacro %}
+
+{% macro mood_chip(m, checked) -%}
+<label class="mood-chip">
+  <input type="radio" name="mood" value="{{ m[0] }}" {{ 'checked' if checked }} required>
+  <span class="mood-body"><span class="mood-emoji" aria-hidden="true">{{ m[2] }}</span><small>{{ m[1] }}</small></span>
+</label>
+{%- endmacro %}
+
+{% macro share_btn(link, label='Share with friends on WhatsApp', cls='btn btn-wa btn-block') -%}
+<a class="{{ cls }}" href="{{ link }}" target="_blank" rel="noopener" data-share>{{ icon('share') }} {{ label }}</a>
+{%- endmacro %}
+
+{% macro empty(emoji, title, text, href=None, cta=None) -%}
+<div class="empty"><div class="empty-emoji" aria-hidden="true">{{ emoji }}</div><h3>{{ title }}</h3><p>{{ text }}</p>
+{% if href %}<a class="btn btn-primary" href="{{ href }}">{{ cta }}</a>{% endif %}</div>
+{%- endmacro %}

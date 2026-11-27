@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Settings · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Settings', url_for('profile.profile')) }}{% endblock %}
+{% block content %}
+<form method="post" class="card card-pad stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="small-h">Notifications</h2>
+  <label class="check"><input type="checkbox" name="notify_daily" {{ 'checked' if p.notify_daily }}> Remind me to log daily (shown in the in-app bell)</label>
+  <label class="check"><input type="checkbox" name="notify_period" {{ 'checked' if p.notify_period }}> Period reminders when an estimated start date is close</label>
+  <h2 class="small-h">Privacy</h2>
+  <label class="check"><input type="checkbox" name="cycle_tracking" {{ 'checked' if p.cycle_tracking }}> Enable optional menstrual cycle tracking</label>
+  <label class="check"><input type="checkbox" name="save_chat" {{ 'checked' if p.save_chat }}> Save my chat history (turning this off deletes saved chats)</label>
+  <p class="muted tiny">Reminders appear inside the app only. Your health records never leave this server and are never included in share links or sent to outside AI services.</p>
+  <button class="btn btn-primary btn-block" type="submit">Save settings</button>
+</form>
+
+<section class="card card-pad stack danger-zone">
+  <h2 class="small-h">Delete account</h2>
+  <p>This permanently deletes your account and every record: symptoms, moods, cycles, chats and profile. It cannot be undone.</p>
+  <a class="btn btn-ghost" href="{{ url_for('reports.export_csv') }}">Download my data first</a>
+  <form method="post" action="{{ url_for('profile.delete_account') }}" class="stack" data-confirm="Permanently delete your account and all records? This cannot be undone.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="confirm">Type DELETE to confirm</label><input class="input" id="confirm" name="confirm" autocomplete="off" required></div>
+    <div class="field"><label for="pw">Current password</label><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-danger btn-block" type="submit">Delete my account</button>
+  </form>
+</section>
+{% endblock %}

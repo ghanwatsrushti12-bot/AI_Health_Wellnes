@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, symptom_chip %}
+
+{% block title %}Daily Symptom Log · {{ app_name }}{% endblock %}
+
+{% block header %}
+{{ page_header('Daily Symptom Log', url_for('main.home')) }}
+{% endblock %}
+
+{% block content %}
+
+<form method="post" class="stack" id="symptom-form" action="/symptoms/save">
+
+  <div class="card card-pad stack">
+    <div class="field">
+      <label for="log_date">Date</label>
+      <input class="input" type="date" id="log_date" name="log_date" required>
+    </div>
+  </div>
+
+  <h2>Select your symptoms</h2>
+
+  <div class="chip-grid">
+    {% for s in symptoms %}
+      {{ symptom_chip(s, false) }}
+    {% endfor %}
+  </div>
+
+  <div class="card card-pad stack">
+    <h2 class="small-h">Pain / severity level</h2>
+
+    <div class="sev" role="radiogroup">
+      {% for n, e in [(1,'😊'),(2,'🙂'),(3,'😐'),(4,'😟'),(5,'😣')] %}
+        <label class="sev-opt">
+          <input type="radio" name="severity" value="{{ n }}" {% if n == 1 %}checked{% endif %}>
+          <span><span class="sev-e">{{ e }}</span><b>{{ n }}</b></span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <p class="muted tiny">1 = very mild, 5 = severe.</p>
+
+    <div class="field">
+      <label for="notes">Notes (optional)</label>
+      <textarea class="input" id="notes" name="notes" rows="3" maxlength="1000" placeholder="Write anything about your symptoms..."></textarea>
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-block" type="submit">Save</button>
+
+  <a class="btn btn-ghost btn-block" href="/symptoms/history">View previous entries</a>
+
+  <p class="muted tiny center">{{ EMERGENCY_TEXT }}</p>
+
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/symptoms.js') }}" defer></script>
+{% endblock %}

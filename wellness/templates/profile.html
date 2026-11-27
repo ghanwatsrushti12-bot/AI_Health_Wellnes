@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon, share_btn %}
+
+{% block title %}Profile · {{ app_name }}{% endblock %}
+
+{% block header %}
+{{ page_header('Profile', '/') }}
+{% endblock %}
+
+{% block content %}
+
+<section class="card card-pad profile-head">
+  <span class="avatar-lg" aria-hidden="true">
+    {{ (p.name or current_user.email or current_user.username)[:1]|upper }}
+  </span>
+
+  <div class="grow">
+    <h2>{{ p.name or current_user.first_name or current_user.username }}</h2>
+    <p class="muted">{{ current_user.email }}</p>
+    <p class="muted tiny">
+      {{ counts.symptoms }} symptom logs · {{ counts.moods }} mood entries
+    </p>
+  </div>
+</section>
+
+<section class="card card-pad">
+  <h2 class="small-h">Personal Information</h2>
+
+  <dl class="info">
+    <dt>Name</dt>
+    <dd>{{ p.name or '—' }}</dd>
+
+    <dt>Age</dt>
+    <dd>{{ p.age or '—' }}</dd>
+
+    <dt>Gender</dt>
+    <dd>{{ p.gender or '—' }}</dd>
+
+    <dt>Height</dt>
+    <dd>{{ (p.height_cm|string ~ ' cm') if p.height_cm else '—' }}</dd>
+
+    <dt>Weight</dt>
+    <dd>{{ (p.weight_kg|string ~ ' kg') if p.weight_kg else '—' }}</dd>
+  </dl>
+
+  <p class="muted tiny">Everything here is optional.</p>
+</section>
+
+<section class="card list">
+  <a class="list-row" href="/profile">
+    <span class="row-ic">⚙️</span>
+    <span class="grow">
+      <b>Settings</b>
+      <small>Notifications and privacy</small>
+    </span>
+    {{ icon('chev') }}
+  </a>
+
+  <a class="list-row" href="/reports">
+    <span class="row-ic">⬇️</span>
+    <span class="grow">
+      <b>Export my data</b>
+      <small>Download your health records</small>
+    </span>
+    {{ icon('chev') }}
+  </a>
+
+  <a class="list-row" href="/help">
+    <span class="row-ic">❔</span>
+    <span class="grow">
+      <b>Help &amp; Support</b>
+    </span>
+    {{ icon('chev') }}
+  </a>
+
+  <a class="list-row" href="/about">
+    <span class="row-ic">ℹ️</span>
+    <span class="grow">
+      <b>About App</b>
+    </span>
+    {{ icon('chev') }}
+  </a>
+</section>
+
+<form method="post" action="/logout">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <button class="btn btn-danger-ghost btn-block" type="submit">
+    Log Out
+  </button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon, empty %}
+{% block title %}AI Analysis · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('AI Analysis', url_for('main.home')) }}{% endblock %}
+{% block content %}
+<section class="card card-pad stack analyzing">
+  <div class="row gap"><span class="bot" aria-hidden="true">🤖</span>
+    <div><b>Analyzing your health data</b><p class="muted tiny">Reading {{ a.symptom_count }} symptom and {{ a.mood_count }} mood entries from the last {{ a.days }} days.</p></div></div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</section>
+
+{% if not a.has_data %}
+{{ empty('🔍', 'Nothing to analyze yet', 'Log symptoms and moods for a few days. Insights only come from your own saved records.', url_for('main.symptom_log'), 'Log symptoms') }}
+{% else %}
+<div class="reveal stack">
+  {% if a.urgent %}
+  <aside class="notice danger"><b>Please consider getting help.</b> You recently logged a severe symptom. Consider speaking with a doctor or a trusted adult soon. {{ EMERGENCY_TEXT }}</aside>
+  {% endif %}
+
+  <h2>AI Insights</h2>
+  <section class="card card-pad stack">
+    <h3>Observed patterns</h3>
+    {% if a.observations %}
+    <ul class="obs">{% for o in a.observations %}<li><b>{{ o.title }}</b><small>{{ o.basis }}</small></li>{% endfor %}</ul>
+    {% else %}<p class="muted">No clear patterns yet. Keep logging and check back.</p>{% endif %}
+    {% if not a.enough_for_patterns %}<p class="muted tiny">Pattern matching needs entries on at least 7 different days. You have {{ a.logged_days }} so far.</p>{% endif %}
+  </section>
+
+  {% if a.factors %}
+  <section class="card card-pad stack">
+    <h3>Possible contributing factors</h3>
+    <p class="muted tiny">Everyday things people often look at for these symptoms. These are general ideas, not conclusions about you.</p>
+    {% for f in a.factors %}<p><b>{{ f.label }}:</b> {{ f.tips|join(', ') }}</p>{% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="card card-pad stack">
+    <h3>Severity</h3>
+    {% if a.severity %}
+    <p><span class="pill sev-{{ a.severity.max }}">{{ a.severity.level }}</span> Average {{ a.severity.avg }}/5 across {{ a.severity.count }} entr{{ 'y' if a.severity.count == 1 else 'ies' }} in the last 7 days (highest {{ a.severity.max }}).</p>
+    {% else %}<p class="muted">No symptom entries in the last 7 days.</p>{% endif %}
+  </section>
+
+  <section class="card card-pad stack">
+    <h3>Recommendations</h3>
+    <ul class="obs">{% for r in a.recs %}<li><b>{{ suggestions[r].icon }} {{ suggestions[r].title }}</b><small>{{ suggestions[r].short }}</small></li>{% endfor %}</ul>
+    <a class="btn btn-ghost" href="{{ url_for('main.wellness', tab='symptom') }}">See all suggestions</a>
+  </section>
+
+  <details class="card card-pad">
+    <summary><b>How is this calculated?</b></summary>
+    <p class="muted">This analysis is a transparent set of rules run in Python on the records you saved. It counts how often each symptom appears, and whether two items were logged on the same day at least 3 times and in at least half of the days of the rarer one, over at least 7 days with entries. It does not use hidden AI, and co-occurrence never proves that one thing causes another.</p>
+  </details>
+</div>
+{% endif %}
+<aside class="notice"><b>{{ DISCLAIMER }}</b><br>{{ EMERGENCY_TEXT }}</aside>
+{% endblock %}

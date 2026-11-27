@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, icon, empty %}
+{% block title %}AI Health Reports · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('AI Health Reports', url_for('main.home')) }}{% endblock %}
+{% block content %}
+<nav class="tabs" aria-label="Reports or profile">
+  <a class="tab active" href="{{ url_for('reports.reports', range=r.days) }}">Reports</a>
+  <a class="tab" href="{{ url_for('profile.profile') }}">Profile</a>
+</nav>
+<h2>Your Health Report</h2>
+<nav class="tabs small" aria-label="Date range">
+  {% for d, l in ranges.items() %}<a class="tab {{ 'active' if d == r.days }}" href="{{ url_for(request.endpoint, range=d) }}">{{ l }}</a>{% endfor %}
+</nav>
+
+<section class="grid-2">
+  <div class="card card-pad stat"><small>Wellness Score</small><b>{{ r.score if r.score is not none else '–' }}<small>/100</small></b><span class="muted tiny">{{ r.score_label }}</span></div>
+  <div class="card card-pad stat"><small>Symptoms Logged</small><b>{{ r.entries }}</b><span class="muted tiny">{{ r.label }}</span></div>
+  <div class="card card-pad stat"><small>Mood Summary</small>
+    <b>{% if r.mood_counts %}{{ r.mood_counts[0][2] }} {{ r.mood_counts[0][1] }}{% else %}–{% endif %}</b>
+    <span class="muted tiny">{% if r.avg_mood is not none %}Average {{ r.avg_mood }}/5 · {{ r.mood_entries }} entries{% else %}No moods in range{% endif %}</span></div>
+  <div class="card card-pad stat"><small>Period Summary</small>
+    {% if r.cycle %}<b>{{ r.cycle.last.cycle_length }}-day cycle</b><span class="muted tiny">Next (estimate): {{ r.cycle.next|fmtdate }}</span>
+    {% else %}<b>–</b><span class="muted tiny">{{ 'No records yet' if current_user.profile and current_user.profile.cycle_tracking else 'Tracking is off' }}</span>{% endif %}</div>
+</section>
+
+<section class="card card-pad stack">
+  <h2 class="small-h">Wellness score history</h2>
+  {% if r.history|selectattr(1)|list %}<div class="chart" data-chart="score"></div>{% else %}<p class="muted">No score yet. Log symptoms or moods to build your history.</p>{% endif %}
+</section>
+
+<section class="card card-pad stack">
+  <h2 class="small-h">Common symptoms</h2>
+  {% if r.analysis.top %}
+  {% for key, n in r.analysis.top %}
+  <div class="freq"><span>{{ labels[key] }}</span><span class="bar"><i style="width: {{ (100 * n / r.analysis.top[0][1])|round }}%"></i></span><b>{{ n }}</b></div>
+  {% endfor %}
+  {% else %}<p class="muted">No symptoms logged in this period.</p>{% endif %}
+</section>
+
+<section class="card card-pad stack">
+  <h2 class="small-h">Symptom trend</h2>
+  {% if r.entries %}<div class="chart" data-chart="trend"></div>{% else %}<p class="muted">Trend appears once you log symptoms.</p>{% endif %}
+</section>
+
+<section class="card card-pad stack">
+  <h2 class="small-h">Observations</h2>
+  {% if r.analysis.observations %}
+  <ul class="obs">{% for o in r.analysis.observations %}<li><b>{{ o.title }}</b><small>{{ o.basis }}</small></li>{% endfor %}</ul>
+  {% else %}<p class="muted">Nothing notable yet. Observations come only from your saved logs.</p>{% endif %}
+</section>
+
+{% block full_extra %}
+<a class="btn btn-primary btn-block" href="{{ url_for('reports.report_full', range=r.days) }}">View Full Report</a>
+{% endblock %}
+<a class="btn btn-ghost btn-block" href="{{ url_for('reports.export_csv') }}">Export my data (CSV)</a>
+<aside class="notice"><b>{{ DISCLAIMER }}</b></aside>
+<script type="application/json" id="chart-data">{{ {'score': r.history, 'trend': r.trend}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>{% endblock %}

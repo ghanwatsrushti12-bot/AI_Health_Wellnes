@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, empty, share_btn %}
+{% block title %}Home · {{ app_name }}{% endblock %}
+{% block header %}
+<header class="topbar home-top">
+  <a class="icon-btn" href="{{ url_for('content.chat') }}" aria-label="Chat with the wellness assistant">{{ icon('send') }}</a>
+  <div class="topbar-title left">
+    <h1>Hello, {{ current_user.first_name }}! <span aria-hidden="true">👋</span></h1>
+    <p>Take care of your health, it's your superpower!</p>
+  </div>
+  <div class="bell-wrap">
+    <button class="icon-btn" type="button" aria-label="Notifications ({{ notes|length }})" aria-expanded="false" data-bell>
+      {{ icon('bell') }}{% if notes %}<span class="dot">{{ notes|length }}</span>{% endif %}
+    </button>
+    <div class="bell-panel" hidden>
+      {% if notes %}{% for n in notes %}<a href="{{ n.url }}">{{ n.text }}</a>{% endfor %}
+      {% else %}<p class="muted">You're all caught up.</p>{% endif %}
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<section class="grid-2 top-cards">
+  <div class="card card-pad score-card">
+    <h2 class="small-h">Your Wellness Score</h2>
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Wellness score {{ score if score is not none else 'not available' }}">
+        <circle cx="60" cy="60" r="52" class="ring-bg"/>
+        {% if score is not none %}<circle cx="60" cy="60" r="52" class="ring-fg" stroke-dasharray="{{ (circ * score / 100)|round(1) }} {{ circ|round(1) }}" transform="rotate(-90 60 60)"/>{% endif %}
+      </svg>
+      <div class="ring-text"><b>{{ score if score is not none else '–' }}</b><small>/100</small></div>
+    </div>
+    <p class="center"><b class="good">{{ score_label }}</b><br><span class="muted">{% if score is none %}Log a symptom or mood to see your score{% else %}Keep going!{% endif %}</span></p>
+  </div>
+  <div class="card card-pad stack quick-card">
+    <h2 class="small-h">Quick Score</h2>
+    <div class="mini">
+      <small class="muted">Symptom load (7 days)</small>
+      <b class="load load-{{ (load_label or 'none')|lower }}">{{ load_label or 'No data' }}</b>
+      <small class="muted">{{ week_count }} entr{{ 'y' if week_count == 1 else 'ies' }} this week</small>
+    </div>
+  </div>
+</section>
+<p class="muted tiny">The wellness score is a non-clinical, motivational indicator built from your own recent logs. It does not measure medical risk or diagnose anything.</p>
+
+<section>
+  <h2>Quick Access</h2>
+  <div class="tiles">
+    <a class="tile t-pink" href="{{ url_for('main.symptom_log') }}"><span class="tile-ic">📝</span><b>Daily Symptom Log</b></a>
+    <a class="tile t-pink" href="{{ url_for('main.girls') }}"><span class="tile-ic">♀️</span><b>Girls Health</b></a>
+    <a class="tile t-blue" href="{{ url_for('main.boys') }}"><span class="tile-ic">♂️</span><b>Boys Health</b></a>
+    <a class="tile t-lavender" href="{{ url_for('main.analysis') }}"><span class="tile-ic">🧠</span><b>AI Analysis</b></a>
+    <a class="tile t-yellow" href="{{ url_for('main.wellness') }}"><span class="tile-ic">💡</span><b>Wellness Suggestions</b></a>
+    <a class="tile t-blue" href="{{ url_for('content.education') }}"><span class="tile-ic">📚</span><b>More</b><small>Education Hub</small></a>
+    <a class="tile t-green" href="{{ url_for('content.chat') }}"><span class="tile-ic">💬</span><b>AI Chat</b></a>
+    <a class="tile t-lavender" href="{{ url_for('main.correlation') }}"><span class="tile-ic">📈</span><b>Mood &amp; Symptoms</b></a>
+  </div>
+</section>
+
+<section>
+  <div class="row between"><h2>Recent Activity</h2><a href="{{ url_for('main.symptom_history') }}" class="small-link">View all</a></div>
+  {% if recent %}
+  <div class="card list">
+    {% for r in recent %}
+    <a class="list-row" href="{{ r.url }}"><span class="row-ic">{{ r.icon }}</span>
+      <span class="grow"><b>{{ r.title }}</b><small>{{ r.sub }}</small></span>{{ icon('chev') }}</a>
+    {% endfor %}
+  </div>
+  {% else %}
+  {{ empty('🌱', 'Nothing logged yet', 'Your recent logs will appear here.', url_for('main.symptom_log'), 'Log how you feel') }}
+  {% endif %}
+</section>
+
+<section class="card card-pad stack">
+  <h2 class="small-h">Invite a friend</h2>
+  {{ share_btn(wa_link) }}
+</section>
+<p class="muted tiny center">{{ DISCLAIMER }}</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endblock %}

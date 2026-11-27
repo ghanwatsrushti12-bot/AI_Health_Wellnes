@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}About · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('About App', url_for('profile.profile') if current_user.is_authenticated else url_for('main.welcome')) }}{% endblock %}
+{% block content %}
+<section class="card card-pad stack">
+  <h2>{{ app_name }}</h2>
+  <p>Version 1.0. A friendly wellness companion for girls and boys to track symptoms and mood, learn about health and see simple patterns in their own records.</p>
+  <p><b>Limitations.</b> This is not a medical device and is not medically certified or clinically validated. The wellness score and analysis are general, rules-based and non-diagnostic. The chat assistant answers from a built-in library and is not a doctor.</p>
+  <p><b>Privacy.</b> Records are tied to your account only, are never shared by links, and can be exported or permanently deleted. Share links contain only the app address.</p>
+  <p class="muted">{{ DISCLAIMER }}</p>
+  <p class="muted">{{ EMERGENCY_TEXT }}</p>
+</section>
+{% endblock %}

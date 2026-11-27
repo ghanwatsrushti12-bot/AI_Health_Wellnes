@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Edit profile · {{ app_name }}{% endblock %}
+{% block header %}{{ page_header('Edit Profile', url_for('profile.profile')) }}{% endblock %}
+{% block content %}
+<form method="post" class="card card-pad stack" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p class="muted tiny">All fields are optional.</p>
+  <div class="field"><label for="name">Name</label><input class="input" id="name" name="name" maxlength="80" value="{{ form.get('name', '') }}"></div>
+  <div class="field"><label for="age">Age</label><input class="input" id="age" name="age" type="number" min="5" max="120" value="{{ form.get('age', '') }}"></div>
+  <div class="field"><label for="gender">Gender or how you describe yourself</label>
+    <input class="input" id="gender" name="gender" maxlength="40" list="genders" value="{{ form.get('gender', '') }}">
+    <datalist id="genders">{% for g in genders if g %}<option value="{{ g }}">{% endfor %}</datalist></div>
+  <div class="two">
+    <div class="field"><label for="height_cm">Height (cm)</label><input class="input" id="height_cm" name="height_cm" type="number" step="0.1" min="50" max="250" value="{{ form.get('height_cm', '') }}"></div>
+    <div class="field"><label for="weight_kg">Weight (kg)</label><input class="input" id="weight_kg" name="weight_kg" type="number" step="0.1" min="10" max="300" value="{{ form.get('weight_kg', '') }}"></div>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit">Save profile</button>
+</form>
+{% endblock %}

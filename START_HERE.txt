@@ -1,0 +1,8 @@
+START HERE (Windows)
+1. Extract this ZIP.
+2. Open the extracted AI_Health_Wellness_Django folder.
+3. Double-click run.bat (first run needs internet to install Django/Jinja2/Pillow).
+4. Open http://127.0.0.1:8000/ in Chrome.
+
+If Windows asks for permission, allow Python on Private networks only.
+This is a development migration starter, not a fully completed port of every original Flask feature.

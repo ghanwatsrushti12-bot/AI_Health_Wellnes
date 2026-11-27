@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import share_btn %}
+{% set hide_nav = true %}
+{% block meta %}
+{% set og_img = public_url ~ url_for('static', filename='images/og-image.png') %}
+<meta name="description" content="Your health matters, every day. Track symptoms and mood, learn about girls' and boys' health, and get general wellness insights.">
+<link rel="canonical" href="{{ public_url }}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ app_name }}">
+<meta property="og:title" content="{{ app_name }}">
+<meta property="og:description" content="Your health matters, every day.">
+<meta property="og:url" content="{{ public_url }}/">
+<meta property="og:image" content="{{ og_img }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ app_name }}: Your health matters, every day.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ app_name }}">
+<meta name="twitter:description" content="Your health matters, every day.">
+<meta name="twitter:image" content="{{ og_img }}">
+{% endblock %}
+{% block pageclass %}welcome{% endblock %}
+{% block content %}
+<div class="hero">
+  <svg class="hero-art" viewBox="0 0 340 250" role="img" aria-label="A girl, a boy and a friendly wellness robot">
+    <circle cx="56" cy="64" r="44" fill="#e6dcff"/><circle cx="292" cy="56" r="36" fill="#d7efff"/><circle cx="170" cy="150" r="96" fill="#eef4ff"/>
+    <path d="M30 118 q0-48 44-48 q44 0 44 48 v62 h-88z" fill="#5b3a29"/>
+    <circle cx="74" cy="112" r="27" fill="#f7c9a5"/>
+    <path d="M47 108 q10-32 40-27 q24 4 27 27 q-20-14-42-10 q-14 2-25 10z" fill="#6b4630"/>
+    <circle cx="65" cy="115" r="2.6" fill="#2b2b4a"/><circle cx="84" cy="115" r="2.6" fill="#2b2b4a"/>
+    <path d="M68 125 q6 5 12 0" stroke="#c0564f" fill="none" stroke-width="2" stroke-linecap="round"/>
+    <path d="M26 236 q0-62 48-62 q48 0 48 62z" fill="#ff8fb3"/>
+    <path d="M212 112 q0-42 38-42 q38 0 38 42 q-10-16-38-16 q-28 0-38 16z" fill="#2d2a4a"/>
+    <circle cx="250" cy="112" r="27" fill="#f2bb97"/>
+    <path d="M224 104 q8-26 34-24 q20 2 24 24 q-18-12-34-10 q-12 1-24 10z" fill="#2d2a4a"/>
+    <circle cx="241" cy="116" r="2.6" fill="#2b2b4a"/><circle cx="260" cy="116" r="2.6" fill="#2b2b4a"/>
+    <path d="M244 126 q6 5 12 0" stroke="#c0564f" fill="none" stroke-width="2" stroke-linecap="round"/>
+    <path d="M204 236 q0-62 46-62 q46 0 46 62z" fill="#6aa0ff"/>
+    <rect x="136" y="150" width="68" height="76" rx="26" fill="#fff" stroke="#c9d6ff" stroke-width="3"/>
+    <rect x="124" y="74" width="92" height="74" rx="30" fill="#fff" stroke="#c9d6ff" stroke-width="3"/>
+    <rect x="137" y="90" width="66" height="40" rx="18" fill="#1c2b5a"/>
+    <circle cx="156" cy="110" r="7" fill="#5ee6ff"/><circle cx="184" cy="110" r="7" fill="#5ee6ff"/>
+    <path d="M170 74 v-14" stroke="#8272E9" stroke-width="3"/><circle cx="170" cy="56" r="6" fill="#ff8fb3"/>
+    <circle cx="170" cy="190" r="14" fill="#6554D9"/><text x="170" y="195" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="sans-serif">AI</text>
+  </svg>
+  <h1>AI-Based Personal Health &amp; Wellness Assistant</h1>
+  <p class="lead">Your health matters, every day.</p>
+  <p class="for-all"><span aria-hidden="true">⚥</span> For Girls &amp; Boys</p>
+  {% if current_user.is_authenticated %}
+    <a class="btn btn-primary btn-block" href="{{ url_for('main.home') }}">Open my dashboard</a>
+  {% else %}
+    <a class="btn btn-primary btn-block" href="{{ url_for('auth.register') }}">Get Started →</a>
+    <a class="btn btn-ghost btn-block" href="{{ url_for('auth.login') }}">I already have an account</a>
+  {% endif %}
+</div>
+
+<section class="card card-pad stack">
+  <h2>What you can do</h2>
+  <ul class="ticks">
+    <li>Log daily symptoms and moods in seconds</li>
+    <li>See simple, transparent patterns from your own records</li>
+    <li>Read friendly health guides for girls and boys</li>
+    <li>Ask the wellness assistant general questions</li>
+    <li>Optional period tracking, always your choice</li>
+  </ul>
+</section>
+
+<section class="card card-pad stack">
+  <h2>Privacy &amp; health disclaimer</h2>
+  <p>Your records belong to you. They are only visible when you are signed in, are never put in share links, and you can export or permanently delete them at any time.</p>
+  <p><b>{{ DISCLAIMER }}</b></p>
+  <p class="muted">{{ EMERGENCY_TEXT }}</p>
+</section>
+
+<section class="card card-pad stack">
+  <h2>Share &amp; install</h2>
+  {{ share_btn(wa_link) }}
+  <p class="muted">Opens WhatsApp with a ready-made invite containing only a link to this app. No health information is shared.</p>
+  <button class="btn btn-ghost btn-block" type="button" data-install hidden>Install this app</button>
+  <p class="muted" data-install-help>To install: on Android Chrome choose Menu → Install app. On iPhone Safari tap Share → Add to Home Screen.</p>
+  <p class="row gap"><a href="{{ url_for('content.education') }}">Health library</a> · <a href="{{ url_for('profile.about') }}">About</a> · <a href="{{ url_for('profile.help_page') }}">Help</a></p>
+</section>
+{% endblock %}
